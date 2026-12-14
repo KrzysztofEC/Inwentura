@@ -1,6 +1,9 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
+// Strony dostępne BEZ logowania
+const PUBLIC_PATHS = ['/login', '/auth', '/reset-hasla', '/nowe-haslo'];
+
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -24,7 +27,7 @@ export async function middleware(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
-  const isPublic = pathname.startsWith('/login') || pathname.startsWith('/auth') || pathname === '/favicon.ico';
+  const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/')) || pathname === '/favicon.ico';
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
